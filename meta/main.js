@@ -3,6 +3,12 @@ import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 // Module-scoped scales so the brush handlers can reference them
 let xScale;
 let yScale;
+let commitProgress = 100;
+let timeScale;
+let commitMaxTime;
+let filteredCommits;
+const colors = d3.scaleOrdinal(d3.schemeTableau10);
+import scrollama from 'https://cdn.jsdelivr.net/npm/scrollama@3.2.0/+esm';
 
 async function loadData() {
     const data = await d3.csv('loc.csv', (row) => ({
@@ -43,7 +49,8 @@ function processCommits(data) {
             });
 
             return ret;
-        });
+        })
+        .sort((a, b) => a.datetime - b.datetime); ;
 }
 
 function renderCommitInfo(data, commits) {
@@ -234,11 +241,13 @@ function renderScatterPlot(data, commits) {
     svg
         .append('g')
         .attr('transform', `translate(0, ${usableArea.bottom})`)
+        .attr('class', 'x-axis')
         .call(xAxis);
 
     svg
         .append('g')
         .attr('transform', `translate(${usableArea.left}, 0)`)
+        .attr('class', 'y-axis')
         .call(yAxis);
 
     // Radius scale 
@@ -256,7 +265,7 @@ function renderScatterPlot(data, commits) {
 
     dots
         .selectAll('circle')
-        .data(sortedCommits)
+        .data(sortedCommits, (d) => d.id)
         .join('circle')
         .attr('cx', (d) => xScale(d.datetime))
         .attr('cy', (d) => yScale(d.hourFrac))
@@ -277,9 +286,175 @@ function renderScatterPlot(data, commits) {
     createBrushSelector(svg);
 }
 
+function updateScatterPlot(data, commits) {
+    const width = 1000;
+    const height = 600;
+    const margin = { top: 10, right: 10, bottom: 30, left: 40 };
+    const usableArea = {
+        top: margin.top,
+        right: width - margin.right,
+        bottom: height - margin.bottom,
+        left: margin.left,
+        width: width - margin.left - margin.right,
+        height: height - margin.top - margin.bottom,
+    };
+
+    const svg = d3.select('#chart').select('svg');
+
+    // Update the x-scale domain to match the filtered commits
+    xScale.domain(d3.extent(commits, (d) => d.datetime));
+
+    // Clear and re-render the x-axis with the new scale
+    const xAxisGroup = svg.select('g.x-axis');
+    xAxisGroup.selectAll('*').remove();
+    xAxisGroup.call(d3.axisBottom(xScale));
+
+    // Recompute radius scale
+    const [minLines, maxLines] = d3.extent(commits, (d) => d.totalLines);
+    const rScale = d3.scaleSqrt().domain([minLines, maxLines]).range([2, 30]);
+
+    // Update the dots 
+    const sortedCommits = d3.sort(commits, (d) => -d.totalLines);
+    const dots = svg.select('g.dots');
+
+    dots
+        .selectAll('circle')
+        .data(sortedCommits, (d) => d.id)
+        .join('circle')
+        .attr('cx', (d) => xScale(d.datetime))
+        .attr('cy', (d) => yScale(d.hourFrac))
+        .attr('r', (d) => rScale(d.totalLines))
+        .attr('fill', 'steelblue')
+        .style('fill-opacity', 0.7)
+        .on('mouseenter', (event, commit) => {
+            d3.select(event.currentTarget).style('fill-opacity', 1);
+            renderTooltipContent(commit);
+            updateTooltipVisibility(true);
+            updateTooltipPosition(event);
+        })
+        .on('mouseleave', (event) => {
+            d3.select(event.currentTarget).style('fill-opacity', 0.7);
+            updateTooltipVisibility(false);
+        });
+}
+
+function updateFileDisplay(filteredCommits) {
+        // Flatten all the lines from all currently-visible commits
+        const lines = filteredCommits.flatMap((d) => d.lines);
+
+        const files = d3
+            .groups(lines, (d) => d.file)
+            .map(([name, lines]) => {
+                return { name, lines };
+            })
+            .sort((a, b) => b.lines.length - a.lines.length);
+
+        // Bind data to one <div> per file, keyed by file name so D3 reuses rows
+        const filesContainer = d3
+            .select('#files')
+            .selectAll('div')
+            .data(files, (d) => d.name)
+            .join(
+                // On first render of each file, build the <dt>/<dd> skeleton
+                (enter) =>
+                    enter.append('div').call((div) => {
+                        div.append('dt').append('code');
+                        div.append('dd');
+                    }),
+            );
+
+        // Set the filename (with a small total-lines label below)
+        filesContainer
+            .select('dt > code')
+            .html((d) => `${d.name}<small>${d.lines.length} lines</small>`);
+
+        // one colored dot per line in the dd
+        filesContainer
+            .select('dd')
+            .selectAll('div')
+            .data((d) => d.lines)
+            .join('div')
+            .attr('class', 'loc')
+            .attr('style', (d) => `--color: ${colors(d.type)}`);
+}
+
+function onTimeSliderChange() {
+    const slider = document.getElementById('commit-progress');
+    commitProgress = Number(slider.value);
+    commitMaxTime = timeScale.invert(commitProgress);
+
+    document.getElementById('commit-progress-time').textContent =
+        commitMaxTime.toLocaleString('en', {
+            dateStyle: 'long',
+            timeStyle: 'short',
+        });
+
+    filteredCommits = commits.filter((d) => d.datetime <= commitMaxTime);
+    updateScatterPlot(data, filteredCommits);
+    updateFileDisplay(filteredCommits);
+}
+
 
 let data = await loadData();
 let commits = processCommits(data);
 
 renderCommitInfo(data, commits);
 renderScatterPlot(data, commits);
+
+// Lab 8 changes
+timeScale = d3
+    .scaleTime()
+    .domain([
+        d3.min(commits, (d) => d.datetime),
+        d3.max(commits, (d) => d.datetime),
+    ])
+    .range([0, 100]);
+
+filteredCommits = commits;
+
+document
+    .getElementById('commit-progress')
+    .addEventListener('input', onTimeSliderChange);
+
+onTimeSliderChange();  // call once on load to initialize the time display
+// Part 3 - This generates one .step div per commit
+d3.select('#scatter-story')
+    .selectAll('.step')
+    .data(commits)
+    .join('div')
+    .attr('class', 'step')
+    .html(
+        (d, i) => `
+            On ${d.datetime.toLocaleString('en', {
+                dateStyle: 'full',
+                timeStyle: 'short',
+            })},
+            I made <a href="${d.url}" target="_blank">${
+                i > 0 ? 'another glorious commit' : 'my first commit, and it was glorious'
+            }</a>.
+            I edited ${d.totalLines} lines across ${
+                d3.rollups(
+                    d.lines,
+                    (D) => D.length,
+                    (d) => d.file,
+                ).length
+            } files.
+            Then I looked over everything I've done and realized, dsc106 course might be quite time consuming.
+        `,
+    );
+
+// Part 3 - This part updates the scatter plot as user scrolls through .step divs
+function onStepEnter(response) {
+    const stepDatetime = response.element.__data__.datetime;
+    filteredCommits = commits.filter((d) => d.datetime <= stepDatetime);
+    updateScatterPlot(data, filteredCommits);
+    updateFileDisplay(filteredCommits);
+}
+
+const scroller = scrollama();
+scroller
+    .setup({
+        container: '#scrolly-1',
+        step: '#scrolly-1 .step',
+    })
+    .onStepEnter(onStepEnter);

@@ -250,6 +250,10 @@ circle {
     transition: 200ms;
     transform-origin: center;
     transform-box: fill-box;
+
+    @starting-style {
+        r: 0;
+    }
 }
 
 circle:hover {
@@ -310,4 +314,104 @@ dl.info[hidden]:not(:hover, :focus-within) {
     stroke-opacity: 0.7;
     stroke-dasharray: 5 3;
     animation: marching-ants 2s linear infinite;
+}
+
+/* Time Slider from Lab 8 on meta*/
+#commit-progress-container {
+    margin-block: 1em;
+}
+
+#commit-progress-container label {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5em;
+}
+
+#commit-progress-container #commit-progress {
+    flex: 1; /* slider grows to fill available space */
+}
+
+#commit-progress-container #commit-time {
+    margin-left: auto;  /* push the time text to the far right */
+    font-variant-numeric: tabular-nums;
+}
+
+/* Lab 8 Part 2*/
+#files {
+    display: grid;
+    grid-template-columns: 1fr 4fr;
+    margin-block: 1em;
+}
+
+#files > div {
+    grid-column: 1 / -1; /* span both grid columns */
+    display: grid;
+    grid-template-columns: subgrid;  /* inherit parent grid columns */
+}
+
+#files dt {
+    grid-column: 1;
+    margin: 0;
+}
+
+#files dt code {
+    font-family: ui-monospace, monospace;
+    font-size: 0.9em;
+}
+
+#files dt small {
+    display: block;
+    font-size: 0.7em;
+    opacity: 0.6;
+}
+
+#files dd {
+    grid-column: 2;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: start;
+    align-content: start;
+    gap: 0.15em;
+    padding-top: 0.6em;
+    margin-left: 0;
+}
+
+.loc {
+    display: flex;
+    width: 0.5em;
+    aspect-ratio: 1;
+    background: var(--color, steelblue);
+    border-radius: 50%;
+}
+
+/* Lab 8 Part 3: Scrollytelling layout */
+#scrolly-1 {
+    position: relative;
+    display: flex;
+    gap: 1rem;
+    margin-block: 1em;
+}
+
+#scrolly-1 > * {
+    flex: 1;
+}
+
+#scatter-story {
+    position: relative;
+}
+
+#scatter-plot {
+    position: sticky;
+    top: 0;
+    left: 0;
+    bottom: auto;
+    height: 50vh;
+}
+
+.step {
+    padding-bottom: 30vh; /* space between steps so scrolling feels distinct */
+}
+
+.step:last-child {
+    padding-bottom: 0; /* don't add extra space at the very end */
 }
