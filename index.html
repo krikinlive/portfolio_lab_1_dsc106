@@ -3,20 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>ROMAN_LYSENKO: Personal site and portfolio</title>
+    <title>Roman Lysenko: Personal site and portfolio</title>
+    <meta name="description" content="Roman Lysenko, Data Science student at UC San Diego: projects in statistics, machine learning and interactive data visualization.">
+    <link rel="icon" href="favicon.svg" type="image/svg+xml">
     <link rel="stylesheet" href="style.css">
     <script src="global.js" type="module"></script>
     <script src="index.js" type="module" defer></script>
 </head>
 <body>
     <h1>Roman Lysenko</h1>
-    <img src="images/me_photo.jpg" alt="Photo of me">
-    <p>Hi, My name is Roman Lysenko, and this is my test for Lab 1 for DSC106 course.</p>
+    <figure class="home-photo">
+        <img src="images/friends_photo.jpg" width="1344" height="988"
+             alt="Group photo of Roman Lysenko with close friends and a golden retriever in a backyard garden">
+        <figcaption>Me and my close friends</figcaption>
+    </figure>
+    <p>Hi, I'm Roman Lysenko, a fourth-year Data Science student at UC San Diego. I'm interested in statistics, machine learning and computer vision, and in understanding when a model can be trusted. This site collects my <a href="projects/">projects</a> and my <a href="resume/">resume</a>.</p>
 
     <h2>My GitHub Stats</h2>
     <div id="profile-stats"></div>
 
-    <h2>Latest Projects</h2>
+    <h2>Featured Projects</h2>
     <div class="projects"></div>
 </body>
 </html>

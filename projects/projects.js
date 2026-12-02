@@ -1,7 +1,7 @@
 import { fetchJSON, renderProjects } from '../global.js';
 import * as d3 from 'https://cdn.jsdelivr.net/npm/d3@7.9.0/+esm';
 
-const projects = await fetchJSON('../lib/projects.json');
+const projects = (await fetchJSON('../lib/projects.json')) ?? [];
 
 const projectsTitle = document.querySelector('.projects-title');
 if (projectsTitle) {
@@ -9,94 +9,93 @@ if (projectsTitle) {
 }
 
 const projectsContainer = document.querySelector('.projects');
-renderProjects(projects, projectsContainer, 'h2');
 
 // Pie Chart
 
 let arcGenerator = d3.arc().innerRadius(0).outerRadius(50);
-let colors = d3.scaleOrdinal(d3.schemeTableau10);
-let selectedIndex = -1;
+// Colors are keyed by year, not slice position, so a year keeps its color
+// when a search removes other years from the pie
+let years = [...new Set(projects.map((p) => p.year))].sort();
+let colors = d3.scaleOrdinal(d3.schemeTableau10).domain(years);
 
-function renderPieChart(projectsGiven) {
-    // Roll up data by year
-    let newRolledData = d3.rollups(
-        projectsGiven,
-        (v) => v.length,
-        (d) => d.year,
-    );
+// The selected year is stored by value (not slice index) so it survives search
+let selectedYear = null;
+let query = '';
 
-    let newData = newRolledData.map(([year, count]) => {
-        return { value: count, label: year };
-    });
-
-    // Generate pie slices
-    let newSliceGenerator = d3.pie().value((d) => d.value);
-    let newArcData = newSliceGenerator(newData);
-    let newArcs = newArcData.map((d) => arcGenerator(d));
-
-    // Clear legends and paths
-    let newSVG = d3.select('#projects-pie-plot');
-    newSVG.selectAll('path').remove();
-
-    let legend = d3.select('.legend');
-    legend.selectAll('li').remove();
-
-    // Draw pie slices
-    newArcs.forEach((arc, i) => {
-        newSVG
-            .append('path')
-            .attr('d', arc)
-            .attr('fill', colors(i))
-            .on('click', () => {
-                selectedIndex = selectedIndex === i ? -1 : i;
-
-                newSVG
-                    .selectAll('path')
-                    .attr('class', (_, idx) => (
-                        idx === selectedIndex ? 'selected' : ''
-                    ));
-
-                legend
-                    .selectAll('li')
-                    .attr('class', (_, idx) => (
-                        idx === selectedIndex ? 'legend-item selected' : 'legend-item'
-                    ));
-
-                if (selectedIndex === -1) {
-                    renderProjects(projectsGiven, projectsContainer, 'h2');
-                } else {
-                    let selectedYear = newData[selectedIndex].label;
-                    let filteredByYear = projectsGiven.filter((p) => p.year === selectedYear);
-                    renderProjects(filteredByYear, projectsContainer, 'h2');
-                }
-            });
-    });
-
-    // Draw legend
-    newData.forEach((d, idx) => {
-        legend
-            .append('li')
-            .attr('style', `--color:${colors(idx)}`)
-            .attr('class', 'legend-item')
-            .html(`<span class="swatch"></span> ${d.label} <em>(${d.value})</em>`);
-    });
+function matchesQuery(project) {
+    let values = Object.values(project).join('\n').toLowerCase();
+    return values.includes(query.toLowerCase());
 }
 
-// Render
-renderPieChart(projects);
+function renderCards(searchedProjects) {
+    let shown = selectedYear === null
+        ? searchedProjects
+        : searchedProjects.filter((p) => p.year === selectedYear);
+    renderProjects(shown, projectsContainer, 'h2');
+}
+
+function highlightSelection() {
+    d3.select('#projects-pie-plot')
+        .selectAll('path')
+        .classed('selected', (d) => d.data.label === selectedYear);
+    d3.select('.legend')
+        .selectAll('li')
+        .classed('selected', (d) => d.label === selectedYear);
+}
+
+function renderPieChart(searchedProjects) {
+    // Roll up data by year
+    let data = d3
+        .rollups(searchedProjects, (v) => v.length, (d) => d.year)
+        .map(([year, count]) => ({ value: count, label: year }));
+
+    let arcData = d3.pie().value((d) => d.value)(data);
+
+    // Draw pie slices
+    d3.select('#projects-pie-plot')
+        .selectAll('path')
+        .data(arcData)
+        .join('path')
+        .attr('d', (d) => arcGenerator(d))
+        .attr('fill', (d) => colors(d.data.label))
+        .on('click', (_event, d) => {
+            selectedYear = selectedYear === d.data.label ? null : d.data.label;
+            highlightSelection();
+            renderCards(searchedProjects);
+        });
+
+    // Draw legend
+    d3.select('.legend')
+        .selectAll('li')
+        .data(data)
+        .join('li')
+        .attr('class', 'legend-item')
+        .attr('style', (d) => `--color:${colors(d.label)}`)
+        .html((d) => `<span class="swatch"></span> ${d.label} <em>(${d.value})</em>`);
+
+    highlightSelection();
+}
+
+function update() {
+    let searchedProjects = projects.filter(matchesQuery);
+
+    // If the search removed the selected year entirely, clear the selection
+    if (selectedYear !== null && !searchedProjects.some((p) => p.year === selectedYear)) {
+        selectedYear = null;
+    }
+
+    renderPieChart(searchedProjects);
+    renderCards(searchedProjects);
+}
 
 // Search
 
-let query = '';
 let searchInput = document.querySelector('.searchBar');
 
 searchInput.addEventListener('input', (event) => {
     query = event.target.value;
-    let filteredProjects = projects.filter((project) => {
-        let values = Object.values(project).join('\n').toLowerCase();
-        return values.includes(query.toLowerCase());
-    });
-
-    renderProjects(filteredProjects, projectsContainer, 'h2');
-    renderPieChart(filteredProjects);
+    update();
 });
+
+// Render
+update();

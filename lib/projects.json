@@ -1,75 +1,36 @@
 [
     {
+        "title": "The Deceptive Global Aggregate",
+        "year": "2026",
+        "image": "",
+        "description": "Team project of 4 (DSC 106): an interactive explorable explanation built on CMIP6 climate model data (CESM2) showing how the global-average warming curve hides regional, country and U.S. state trends from 1850 to 2100. I built the U.S. explorer with a year slider, a season toggle and a click-to-compare chart.",
+        "url": "https://jocelynmiao.github.io/Deceptive-Aggregate/"
+    },
+    {
+        "title": "League of Legends 2022: Predicting Final Kills",
+        "year": "2025",
+        "image": "images/lol-2022.jpg",
+        "description": "Solo project (DSC 80): used about 125,000 professional player-games to test which 15-minute stats are associated with final kills, built a cross-validated linear regression (RMSE 2.03 kills), and found the model's error was more than three times higher for bot laners than for supports.",
+        "url": "https://krikinlive.github.io/LoL-2022-dataset-analysis/"
+    },
+    {
         "title": "Bikewatching",
         "year": "2026",
-        "image": "images/bikewatching.png",
+        "image": "images/bikewatching.jpg",
         "description": "An interactive map visualizing BlueBikes traffic across Boston and Cambridge. Built with Mapbox GL JS and D3 — features a time slider, flow-direction coloring, and over 260,000 trips of real bike data.",
         "url": "https://krikinlive.github.io/bikewatching_dsc106/"
     },
     {
-        "title": "Project Two",
-        "year": "2025",
-        "image": "",
-        "description": "Description of this project and what you built."
+        "title": "The Uneven Heat",
+        "year": "2026",
+        "image": "images/uneven-heat.jpg",
+        "description": "Team project (DSC 106 Project 3): an earlier climate visualization comparing which climate zones warm fastest relative to the global average under different emissions scenarios. I found and fixed a baseline bug that left every future-scenario anomaly empty.",
+        "url": "https://jocelynmiao.github.io/dsc106-proj/proj3/"
     },
     {
-        "title": "Project Three",
-        "year": "2024",
+        "title": "Large-Scale Data Analysis with Dask on AWS",
+        "year": "2026",
         "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Four",
-        "year": "2024",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Five",
-        "year": "2024",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Six",
-        "year": "2023",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Seven",
-        "year": "2023",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Eight",
-        "year": "2023",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Nine",
-        "year": "2022",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Ten",
-        "year": "2022",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Eleven",
-        "year": "2022",
-        "image": "",
-        "description": "Description of this project and what you built."
-    },
-    {
-        "title": "Project Twelve",
-        "year": "2021",
-        "image": "",
-        "description": "Description of this project and what you built."
+        "description": "Course project (DSC 102): computed missing-value rates, correlations, summary statistics and dangling-ID checks across large Amazon review and product files with Dask on an AWS EC2 cluster."
     }
 ]

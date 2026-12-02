@@ -1,14 +1,13 @@
-console.log("IT'S ALIVE!");
-
 function $$(selector, context = document) {
     return Array.from(context.querySelectorAll(selector));
 }
 
+// Returns undefined if the request or JSON parsing fails, so callers should check
 export async function fetchJSON(url) {
     try {
         const response = await fetch(url);
         if (!response.ok) {
-            throw new Error(`Failed to fetch projects: ${response.statusText}`);
+            throw new Error(`Failed to fetch ${url}: ${response.status} ${response.statusText}`);
         }
         const data = await response.json();
         return data;
@@ -26,14 +25,20 @@ export function renderProjects(projects, containerElement, headingLevel = 'h2') 
         const titleHTML = project.url
             ? `<a href="${project.url}" target="_blank">${project.title}</a>`
             : project.title;
-        // Makes the same JSON entry works from both /projects/ and the homepage
-        const imageSrc = project.image.startsWith('http')
-            ? project.image
-            : BASE_PATH + project.image;
+        // Projects without an image get a title panel, so every card has the same
+        // rows and descriptions line up. Local image paths get BASE_PATH so the
+        // same JSON entry works from both /projects/ and the homepage
+        let imageHTML = `<div class="project-cover" aria-hidden="true">${project.title}</div>`;
+        if (project.image) {
+            const imageSrc = project.image.startsWith('http')
+                ? project.image
+                : BASE_PATH + project.image;
+            imageHTML = `<img src="${imageSrc}" alt="Screenshot of ${project.title}" loading="lazy">`;
+        }
 
         article.innerHTML = `
             <${headingLevel}>${titleHTML}</${headingLevel}>
-            <img src="${imageSrc}" alt="${project.title}">
+            ${imageHTML}
             <div>
                 <p>${project.description}</p>
                 <p class="project-year">c. ${project.year}</p>
@@ -54,6 +59,7 @@ const BASE_PATH = (location.hostname === "localhost" || location.hostname === "1
 let pages = [
     { url: '', title: 'Home' },
     { url: 'projects/', title: 'Projects' },
+    { url: 'resume/', title: 'Resume' },
     { url: 'contact/', title: 'Contact' },
     { url: 'meta/', title: 'Meta' },
     { url: 'https://github.com/krikinlive', title: 'GitHub' },

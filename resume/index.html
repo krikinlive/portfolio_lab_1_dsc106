@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Resume | Roman Lysenko</title>
+    <meta name="description" content="Resume of Roman Lysenko, B.S. Data Science student at UC San Diego (expected June 2027).">
+    <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="../style.css">
+    <script src="../global.js" type="module"></script>
+</head>
+<body>
+
+    <h1>Resume</h1>
+    <p>
+        San Diego, CA ·
+        <a href="mailto:rlysenko@ucsd.edu">rlysenko@ucsd.edu</a> ·
+        <a href="https://github.com/krikinlive" target="_blank">github.com/krikinlive</a>
+    </p>
+    <p><a class="download-link" href="Roman_Lysenko_Resume.pdf" download>Download PDF</a></p>
+
+    <h2>Education</h2>
+
+    <article class="resume-entry">
+        <header>
+            <h3>University of California San Diego, B.S. in Data Science</h3>
+            <p class="date">Expected June 2027</p>
+        </header>
+        <p class="resume-sub">Halıcıoğlu Data Science Institute · GPA: 3.19</p>
+        <ul>
+            <li>Relevant coursework: Probabilistic Modeling and Machine Learning, Applied Statistical Data Analysis, Modeling and Data Analysis, Optimization Methods for Data Science, Mathematical Reasoning (proofs), Introduction to Probability, Systems for Scalable Analytics, Introduction to Data Management, Introduction to Data Visualization, Data Structures and Algorithms</li>
+        </ul>
+    </article>
+
+    <article class="resume-entry">
+        <header>
+            <h3>Orange Coast College, Costa Mesa, CA</h3>
+            <p class="date">Sep 2022 – May 2024</p>
+        </header>
+        <p class="resume-sub">Computer Science coursework, 105 units transferred to UC San Diego</p>
+        <ul>
+            <li>Relevant coursework: Calculus I–III, Differential Equations (transferred as differential equations and linear algebra), Data Structures, Java Programming, C++ Programming I–II</li>
+        </ul>
+    </article>
+
+    <h2>Projects</h2>
+
+    <article class="resume-entry">
+        <header>
+            <h3><a href="https://krikinlive.github.io/LoL-2022-dataset-analysis/" target="_blank">League of Legends 2022: Predicting Final Kills from Mid-Game Stats</a> (solo)</h3>
+            <p class="date">Dec 2025</p>
+        </header>
+        <p class="resume-sub">Python, pandas, scikit-learn · <a href="https://github.com/krikinlive/LoL-2022-dataset-analysis" target="_blank">github.com/krikinlive/LoL-2022-dataset-analysis</a></p>
+        <ul>
+            <li>Analyzed about 125,000 professional player-games from Oracle's Elixir; traced missing early-game stats to specific leagues (missing at random) before modeling</li>
+            <li>Ran permutation tests showing gold and kills at 15 minutes (r ≈ 0.59) and player role (R² ≈ 0.17) are associated with final kills</li>
+            <li>Built a 5-fold cross-validated linear regression that cut RMSE from 2.19 to 2.03 kills and raised R² from 0.37 to 0.46</li>
+            <li>Audited error by role: mean absolute error of 0.64 kills for supports vs. 2.12 for bot laners, with a permutation test confirming the gap</li>
+        </ul>
+    </article>
+
+    <article class="resume-entry">
+        <header>
+            <h3><a href="https://jocelynmiao.github.io/Deceptive-Aggregate/" target="_blank">The Deceptive Global Aggregate</a> (team of 4)</h3>
+            <p class="date">June 2026</p>
+        </header>
+        <p class="resume-sub">JavaScript, D3.js, CMIP6/CESM2 climate data</p>
+        <ul>
+            <li>Co-built an interactive explorable showing how the global-average warming curve hides regional, country and U.S. state trends from 1850 to 2100</li>
+            <li>Built a U.S. explorer with a year slider, a season toggle and a click-to-compare chart that plots any state or country against the global mean</li>
+            <li>Made map zooming smooth by animating one SVG group transform instead of re-projecting every frame; generated U.S. state boundaries from us-atlas</li>
+            <li>In the earlier version (<a href="https://jocelynmiao.github.io/dsc106-proj/proj3/" target="_blank">The Uneven Heat</a>), fixed a baseline bug that left every future-scenario anomaly empty</li>
+        </ul>
+    </article>
+
+    <article class="resume-entry">
+        <header>
+            <h3><a href="https://krikinlive.github.io/bikewatching_dsc106/" target="_blank">Bikewatching: Boston Bike Traffic Map</a></h3>
+            <p class="date">May 2026</p>
+        </header>
+        <p class="resume-sub">Mapbox GL JS, D3.js</p>
+        <ul>
+            <li>Mapped more than 260,000 BlueBikes trips over Boston and Cambridge bike lanes, with a time-of-day slider kept fast by pre-bucketing trips by minute</li>
+        </ul>
+    </article>
+
+    <article class="resume-entry">
+        <header>
+            <h3>Large-Scale Data Analysis with Dask on AWS (DSC 102)</h3>
+            <p class="date">Oct 2026</p>
+        </header>
+        <p class="resume-sub">Python, Dask, AWS EC2</p>
+        <ul>
+            <li>Computed missing-value rates, correlations, summary statistics and dangling-ID checks across large Amazon review and product files on an EC2 cluster</li>
+        </ul>
+    </article>
+
+    <h2>Skills and Activities</h2>
+    <ul>
+        <li><strong>Programming:</strong> Python, R, SQL, Java, C++, JavaScript, HTML/CSS</li>
+        <li><strong>Data and ML:</strong> pandas, NumPy, scikit-learn, statsmodels, Dask, R Markdown</li>
+        <li><strong>Visualization:</strong> D3.js, Mapbox GL JS, Matplotlib</li>
+        <li><strong>Tools:</strong> Git and GitHub, GitHub Pages, Jupyter, Google Colab, AWS EC2</li>
+        <li><strong>Languages:</strong> Russian (native), English (fluent)</li>
+        <li><strong>Activities:</strong> Triton Gaming, UC San Diego gaming club (member)</li>
+    </ul>
+
+</body>
+</html>

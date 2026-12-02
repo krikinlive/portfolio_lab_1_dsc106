@@ -423,25 +423,22 @@ d3.select('#scatter-story')
     .data(commits)
     .join('div')
     .attr('class', 'step')
-    .html(
-        (d, i) => `
-            On ${d.datetime.toLocaleString('en', {
-                dateStyle: 'full',
-                timeStyle: 'short',
-            })},
-            I made <a href="${d.url}" target="_blank">${
-                i > 0 ? 'another glorious commit' : 'my first commit, and it was glorious'
-            }</a>.
-            I edited ${d.totalLines} lines across ${
-                d3.rollups(
-                    d.lines,
-                    (D) => D.length,
-                    (d) => d.file,
-                ).length
-            } files.
-            Then I looked over everything I've done and realized, dsc106 course might be quite time consuming.
-        `,
-    );
+    .html((d, i) => {
+        const when = d.datetime.toLocaleString('en', {
+            dateStyle: 'full',
+            timeStyle: 'short',
+        });
+        const fileCount = d3.rollups(d.lines, (D) => D.length, (line) => line.file).length;
+        let label = 'another commit';
+        if (i === 0) label = 'my first commit to this site';
+        else if (i === commits.length - 1) label = 'my latest commit';
+
+        return `
+            On ${when}, I made <a href="${d.url}" target="_blank">${label}</a>,
+            editing ${d.totalLines} ${d.totalLines === 1 ? 'line' : 'lines'}
+            across ${fileCount} ${fileCount === 1 ? 'file' : 'files'}.
+        `;
+    });
 
 // Part 3 - This part updates the scatter plot as user scrolls through .step divs
 function onStepEnter(response) {
